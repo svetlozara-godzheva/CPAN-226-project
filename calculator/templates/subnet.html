@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Subnet{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Subnet</h1>
+
+<form method="post" action="{% url 'subnet' %}" class="row g-2 align-items-start">
+    {% csrf_token %}
+    <div class="col-auto">
+        <label for="ip" class="form-label">IP address</label>
+        <input type="text" class="form-control {% if model.ip_error %}is-invalid{% endif %}" id="ip" name="ip"
+            value="{{ model.ip }}" placeholder="192.168.1.0" required>
+    </div>
+    <div class="col-auto">
+        <label for="hosts" class="form-label">Needed addresses</label>
+        <input type="text" class="form-control {% if model.hosts_error %}is-invalid{% endif %}" id="hosts" name="hosts"
+            value="{{ model.hosts }}" placeholder="50" required>
+    </div>
+    <div class="col-auto align-self-end">
+        <button type="submit" class="btn btn-success">Calculate</button>
+    </div>
+
+    {% if model.ip_error or model.hosts_error %}
+    <div class="col-12 text-danger">
+        {% if model.ip_error %}<div>{{ model.ip_error }}</div>{% endif %}
+        {% if model.hosts_error %}<div>{{ model.hosts_error }}</div>{% endif %}
+    </div>
+    {% endif %}
+</form>
+
+{% if model.network_address %}
+<div class="table-responsive mt-4">
+    <table class="table table-bordered align-middle w-auto">
+        <tbody class="text-nowrap">
+            <tr>
+                <th scope="row" class="fw-normal">CIDR range</th>
+                <td colspan="2">{{ model.network_address.as_string }}/{{ model.mask }}</td>
+            </tr>
+            <tr>
+                <th scope="row" class="fw-normal">Network address</th>
+                <td>{{ model.network_address.as_string }}</td>
+                <td>{{ model.network_address.as_binary }}</td>
+            </tr>
+            <tr>
+                <th scope="row" class="fw-normal">Subnet mask</th>
+                <td>{{ model.subnet_mask.as_string }} (/{{ model.mask }})</td>
+                <td>{{ model.subnet_mask.as_binary }}</td>
+            </tr>
+            <tr>
+                <th scope="row" class="fw-normal">Inverted mask</th>
+                <td>{{ model.inverted_mask.as_string }}</td>
+                <td>{{ model.inverted_mask.as_binary }}</td>
+            </tr>
+            <tr>
+                <th scope="row" class="fw-normal">Broadcast address</th>
+                {% if model.broadcast_address %}
+                <td>{{ model.broadcast_address.as_string }}</td>
+                <td>{{ model.broadcast_address.as_binary }}</td>
+                {% else %}
+                <td colspan="2" class="text-muted">Not applicable for a /{{ model.mask }}</td>
+                {% endif %}
+            </tr>
+            <tr>
+                <th scope="row" class="fw-normal">First usable host</th>
+                <td>{{ model.first_usable.as_string }}</td>
+                <td>{{ model.first_usable.as_binary }}</td>
+            </tr>
+            <tr>
+                <th scope="row" class="fw-normal">Last usable host</th>
+                <td>{{ model.last_usable.as_string }}</td>
+                <td>{{ model.last_usable.as_binary }}</td>
+            </tr>
+            <tr>
+                <th scope="row" class="fw-normal">Requested addresses</th>
+                <td colspan="2">{{ model.hosts }}</td>
+            </tr>
+            <tr>
+                <th scope="row" class="fw-normal">Usable addresses</th>
+                <td colspan="2">{{ model.usable_addresses }}</td>
+            </tr>
+            <tr>
+                <th scope="row" class="fw-normal">Total addresses</th>
+                <td colspan="2">{{ model.total_addresses }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}
